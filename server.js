@@ -1,4 +1,5 @@
 const express = require('express');
+const { serveFresh } = require('./fresh-server');
 const path = require('path');
 const fsp = require('fs/promises');
 const { fetchTodaysNews, decodeText } = require('./news');
@@ -142,12 +143,7 @@ app.get('/api/img', async (req, res) => {
   }
 });
 
-app.use(express.static(path.join(__dirname, 'public'), {
-  setHeaders(res, file) {
-    // the service worker must always be re-checked, or installed copies of the app can get stuck on an old version
-    if (path.basename(file) === 'sw.js') res.set('Cache-Control', 'no-cache');
-  },
-}));
+serveFresh(app, express, path.join(__dirname, 'public'));   // content ETags + build stamp for public/fresh.js (fresh-server.js, from shared/pwa)
 
 if (require.main === module) {
   app.listen(PORT, () => console.log(`newsapp listening on ${PORT} (${BUCKET ? `bucket ${BUCKET}` : 'local ./data'})`));
